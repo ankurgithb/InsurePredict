@@ -1,0 +1,15 @@
+services:
+
+  backend:
+    build: ./Backend
+    container_name: charges-backend
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./Frontend
+    container_name: charges-frontend
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
