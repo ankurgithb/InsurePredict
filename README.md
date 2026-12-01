@@ -1,169 +1,253 @@
 InsurePredict – Medical Insurance Cost Prediction
 
-InsurePredict is a machine learning web application that predicts estimated medical insurance charges based on user information such as age, sex, BMI, number of children, smoking habits, and residential region.
+An end-to-end Machine Learning project that predicts medical insurance charges based on personal and lifestyle information.
 
-The project uses a Random Forest Regression model for prediction, FastAPI to serve the trained model through a REST API, and Streamlit to provide a simple and interactive user interface.
+This project started as an attempt to build and deploy a Machine Learning model and turned into my first hands-on experience with Docker, containerization, and AWS EC2 deployment.
 
-Features
+Live Demo
 
-* Predicts estimated medical insurance charges.
-* Uses a trained Random Forest Regression model.
-* FastAPI backend for handling prediction requests.
-* Streamlit frontend for user interaction.
-* Input validation and API error handling.
-* Separate frontend and backend architecture.
+* Live Application: http://16.176.136.147
+* FastAPI Documentation: http://16.176.136.147:8000/docs
+* Prediction API: http://16.176.136.147:8000/predict
+
+Project Overview
+
+InsurePredict predicts medical insurance charges using information such as:
+
+* Age
+* Gender
+* BMI
+* Number of children
+* Smoking status
+* Residential region
+
+I trained a Random Forest Regression model and integrated it with a FastAPI backend. I also built a Streamlit frontend to allow users to interact with the model through a simple interface.
 
 Tech Stack
 
-Machine Learning
+Technology	Purpose
+Python	Core programming language
+Pandas & NumPy	Data processing
+Scikit-learn	Machine Learning and model training
+Random Forest Regressor	Prediction model
+FastAPI	Backend API development
+Streamlit	Frontend development
+Docker	Containerization
+Docker Compose	Managing multiple containers
+AWS EC2	Cloud deployment
 
-* Python
-* Pandas
-* NumPy
-* Scikit-learn
+What I Learned
 
-Backend
+This project was an important learning experience because I got to work on different stages of an ML application, from model development to deployment.
 
-* FastAPI
-* Uvicorn
-* Pydantic
+1. Machine Learning
 
-Frontend
+* Loading and exploring a real-world dataset.
+* Understanding features and target variables.
+* Handling categorical and numerical features.
+* Using ColumnTransformer and OneHotEncoder for preprocessing.
+* Building a Machine Learning pipeline.
+* Training a Random Forest Regressor.
+* Evaluating the model using MAE, RMSE, and R² score.
+* Saving and loading trained models using Joblib.
 
-* Streamlit
-* Requests
+2. FastAPI – Backend Development
+
+This was my introduction to building APIs for Machine Learning models.
+
+I learned:
+
+* How to create APIs using FastAPI.
+* How to define API endpoints.
+* How to accept user input through request bodies.
+* How to use Pydantic models for input validation.
+* How to load a previously trained ML model into an API.
+* How to connect the API with a frontend application.
+* How to test endpoints using Swagger UI (/docs).
+
+One important takeaway was understanding how a trained ML model can be exposed as a service instead of being restricted to a Python notebook or script.
+
+3. Streamlit – Frontend Development
+
+I used Streamlit to create a simple interface for users to enter their information and receive predicted insurance charges.
+
+I learned:
+
+* Creating interactive web applications using Python.
+* Collecting user inputs through Streamlit widgets.
+* Sending HTTP requests to a FastAPI backend.
+* Handling API responses.
+* Connecting frontend and backend services.
+
+4. Docker – My First Experience with Containerization
+
+This was my first practical introduction to Docker, and probably one of the most valuable parts of this project.
+
+Before this project, I understood the basic idea of Docker but had never containerized and deployed a complete application myself.
+
+I learned:
+
+* What containers are and why they are useful.
+* The difference between Docker images and containers.
+* Writing Dockerfiles for Python applications.
+* Using requirements.txt to install dependencies inside containers.
+* Building custom Docker images.
+* Running containers and mapping ports.
+* Understanding container networking.
+* Using Docker Compose to manage multiple services.
+* Connecting a frontend container to a backend container.
+
+I containerized the FastAPI backend and Streamlit frontend separately.
+
+This helped me understand how different components of an application can run independently while communicating with each other.
+
+One important lesson: Understanding container networking was particularly interesting. The frontend container needed to communicate with the backend using its Docker network name rather than localhost.
+
+5. AWS EC2 – My First Cloud Deployment
+
+This project was also my first hands-on experience with AWS.
+
+I used an EC2 instance to deploy my Dockerized application and make it accessible over the internet.
+
+I learned:
+
+* What cloud computing is and why it is useful.
+* What an EC2 instance is.
+* Connecting to a remote Linux machine using SSH.
+* Working with a remote Ubuntu environment.
+* Installing and running Docker on an EC2 instance.
+* Pulling Docker images from Docker Hub.
+* Running multiple containers on a cloud server.
+* Understanding public and private IP addresses.
+* Configuring AWS Security Groups.
+* Opening inbound ports to make services publicly accessible.
+
+The most interesting part was seeing my locally developed application running on a remote server and accessing it through a public IP address.
+
+It gave me a practical understanding of how applications are deployed and made available to users.
+
+Application Architecture
+
+The application follows a simple three-part architecture:
+
+             User
+               |
+               v
+       Streamlit Frontend
+          (Port 80)
+               |
+               v
+          FastAPI Backend
+          (Port 8000)
+               |
+               v
+       Pretrained ML Model
+       (Random Forest)
+               |
+               v
+       Predicted Insurance
+              Charges
+
+Docker Deployment Architecture
+
+I used separate Docker containers for the frontend and backend.
+
+             AWS EC2 Instance
+                    |
+             Docker Network
+                    |
+          ---------------------
+          |                   |
+          v                   v
+    Frontend Container   Backend Container
+       Streamlit             FastAPI
+        Port 80              Port 8000
+          |                   |
+          |-------------------|
+              API Requests
+
+Docker Compose is used to manage both services.
 
 Project Structure
 
-api ML/
+InsurePredict/
 │
 ├── Backend/
 │   ├── app.py
+│   ├── main.py
+│   ├── medical_insurance.csv
 │   ├── model.pkl
-│   ├── requirements.txt
-│   └── myenv2/
+│   ├── Dockerfile
+│   ├── .dockerignore
+│   └── requirements.txt
 │
 ├── Frontend/
 │   ├── frontend.py
+│   ├── Dockerfile
+│   ├── .dockerignore
 │   └── requirements.txt
 │
+├── docker-compose.yml
+├── .gitignore
 └── README.md
 
-How It Works
+Running the Project Locally
 
-1. The user enters personal information through the Streamlit frontend.
-2. The frontend collects the input and sends a POST request to the FastAPI backend.
-3. FastAPI validates the incoming data.
-4. The backend passes the input to the trained Random Forest Regression model.
-5. The model predicts the estimated insurance charges.
-6. The prediction is returned to the frontend and displayed to the user.
+Prerequisites
 
-Installation and Setup
+* Python
+* Docker Desktop
+* Docker Compose
 
-1. Clone the Repository
+Using Docker Compose
 
-git clone <repository-url>
-cd "api ML"
+Clone the repository:
 
-2. Set Up the Backend
+git clone https://github.com/ankurgithb/InsurePredict.git
 
-Navigate to the Backend directory:
+Navigate into the project:
 
-cd Backend
+cd InsurePredict
 
-Create and activate a virtual environment:
+Build and start both services:
 
-python3 -m venv myenv
-source myenv/bin/activate
+docker compose up --build
 
-Install the dependencies:
+Access the applications:
 
-pip install -r requirements.txt
+* Frontend: http://localhost
+* Backend API: http://localhost:8000
+* Swagger Documentation: http://localhost:8000/docs
 
-Start the FastAPI server:
+To stop the containers:
 
-uvicorn app:app --reload
+docker compose down
 
-The API will be available at:
+Key Takeaways
 
-http://127.0.0.1:8000
+This project helped me connect concepts that I had previously learned separately.
 
-FastAPI interactive documentation:
+My biggest takeaways were:
 
-http://127.0.0.1:8000/docs
+1. A Machine Learning model is only one part of a complete ML application.
+2. FastAPI makes it possible to expose ML models through APIs.
+3. A frontend and backend can run as independent services.
+4. Docker makes applications easier to package and deploy consistently.
+5. Docker networking allows independent containers to communicate.
+6. AWS EC2 provides a way to run applications on remote cloud infrastructure.
 
-3. Set Up the Frontend
+Most importantly, this was my first real experience taking a Machine Learning project beyond local development and deploying it as an application accessible over the internet.
 
-Open a new terminal and navigate to the Frontend directory:
-
-cd Frontend
-
-Install the dependencies:
-
-pip install -r requirements.txt
-
-Run the Streamlit application:
-
-streamlit run frontend.py
-
-The frontend will open in your browser.
-
-API Endpoint
-
-Predict Insurance Charges
-
-Endpoint:
-
-POST /predict
-
-Sample Request:
-
-{
-    "age": 30,
-    "sex": "male",
-    "bmi": 27.5,
-    "children": 0,
-    "smoker": "no",
-    "region": "southwest"
-}
-
-Expected Response:
-
-{
-    "predicted_insurance_charges": 4500.50
-}
-
-The predicted value above is illustrative.
-
-Model Information
-
-The project uses a Random Forest Regression algorithm to estimate medical insurance charges.
-
-The model takes the following features as input:
-
-Feature	Description
-Age	Age of the individual
-Sex	Gender of the individual
-BMI	Body Mass Index
-Children	Number of dependent children
-Smoker	Smoking status
-Region	Residential region
-
-The trained model is serialized and loaded by the FastAPI backend for making predictions.
+It wasn’t just about building a prediction model; it was about understanding how different technologies work together to build and deploy a complete application.
 
 Future Improvements
 
-* Improve model performance through hyperparameter tuning.
-* Add model evaluation metrics such as MAE, MSE, and R² score.
-* Deploy the backend and frontend to cloud platforms.
-* Add prediction history.
-* Improve frontend visualizations.
-* Implement automated testing for API endpoints.
+* Configure a custom domain.
+* Set up HTTPS using SSL/TLS.
+* Implement automated deployment using CI/CD.
+* Improve application monitoring and logging.
+* Explore AWS services for more scalable deployments.
 
-Disclaimer
+⸻
 
-This application provides machine learning-based estimates for educational and demonstration purposes only. Predictions are not actual insurance quotes and should not be considered financial or medical advice.
-
-
-
-GitHub: ankurgithb
+Built as a learning project while exploring Machine Learning, Backend Development, Docker, and Cloud Deployment.
